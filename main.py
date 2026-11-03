@@ -17,6 +17,10 @@ from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 import asyncio
 
+import logging.config
+import yaml
+from elasticsearch import Elasticsearch
+
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 # Criação do bd local
@@ -33,6 +37,14 @@ MEU_USUARIO = os.getenv("MEU_USUARIO")
 MINHA_SENHA = os.getenv("MINHA_SENHA")
 
 security = HTTPBasic()
+
+es = Elasticsearch(hosts=["http://elasticsearch:9200"])
+with open("logging.yaml", "r") as f:
+    config = yaml.safe_load()
+    logging.config.dictConfig(config)
+
+logger = logging.getLogger(name)
+logger.info("API Inicializada com sucesso")
 
 app = FastAPI(
     title="API de Livros",
@@ -82,6 +94,7 @@ def autenticar_meu_usuario(credentials: HTTPBasicCredentials = Depends(security)
 
 @app.get("/")
 def hello_world():
+    logger.info("Alguém acessou a raiz da API.")
     return {"Hello": "World"}
 
 @app.post("/calcular/soma")
